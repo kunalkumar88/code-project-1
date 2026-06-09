@@ -1,0 +1,48 @@
+#include <stdio.h>
+
+int main() {
+    int n, i;
+    float grade, credit;
+    float totalCredits = 0, totalGradePoints = 0;
+    float gpa, cgpa;
+
+    printf("Enter number of courses: ");
+    scanf("%d", &n);
+
+    float grades[n], credits[n];
+
+    // Input section
+    for (i = 0; i < n; i++) {
+        printf("\nCourse %d\n", i + 1);
+
+        printf("Enter grade: ");
+        scanf("%f", &grades[i]);
+
+        printf("Enter credit hours: ");
+        scanf("%f", &credits[i]);
+
+        totalCredits += credits[i];
+        totalGradePoints += grades[i] * credits[i];
+    }
+
+    // GPA Calculation
+    gpa = totalGradePoints / totalCredits;
+
+    // For simplicity, assume CGPA = GPA (single semester)
+    cgpa = gpa;
+
+    // Output section
+    printf("\n--- Course Details ---\n");
+    for (i = 0; i < n; i++) {
+        printf("Course %d: Grade = %.2f, Credits = %.2f\n",
+               i + 1, grades[i], credits[i]);
+    }
+
+    printf("\nTotal Credits: %.2f\n", totalCredits);
+    printf("Total Grade Points: %.2f\n", totalGradePoints);
+
+    printf("\nSemester GPA: %.2f\n", gpa);
+    printf("Overall CGPA: %.2f\n", cgpa);
+
+    return 0;
+}
