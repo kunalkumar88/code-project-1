@@ -1,0 +1,152 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+#include <limits>
+
+using namespace std;
+
+// ─────────────────────────────────────────
+//  Structure to hold each course's data
+// ─────────────────────────────────────────
+struct Course {
+    string name;
+    float grade;
+    float credits;
+};
+
+// ─────────────────────────────────────────
+//  Helper: validate float input
+// ─────────────────────────────────────────
+float getValidFloat(const string& prompt, float minVal, float maxVal) {
+    float value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value && value >= minVal && value <= maxVal) {
+            return value;
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "❌ Invalid input! Enter a value between " << minVal << " and " << maxVal << ".\n";
+    }
+}
+
+// ─────────────────────────────────────────
+//  Helper: validate int input
+// ─────────────────────────────────────────
+int getValidInt(const string& prompt, int minVal, int maxVal) {
+    int value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value && value >= minVal && value <= maxVal) {
+            return value;
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "❌ Invalid input! Enter a number between " << minVal << " and " << maxVal << ".\n";
+    }
+}
+
+// ─────────────────────────────────────────
+//  Calculate GPA from a list of courses
+// ─────────────────────────────────────────
+float calculateGPA(const vector<Course>& courses) {
+    float totalCredits = 0, totalGradePoints = 0;
+    for (const auto& c : courses) {
+        totalCredits     += c.credits;
+        totalGradePoints += c.grade * c.credits;
+    }
+    if (totalCredits == 0) return 0;
+    return totalGradePoints / totalCredits;
+}
+
+// ─────────────────────────────────────────
+//  Print semester summary
+// ─────────────────────────────────────────
+void printSemesterSummary(int semNum, const vector<Course>& courses, float gpa) {
+    cout << "\n--- Semester " << semNum << " Details ---\n";
+    cout << left << setw(20) << "Course"
+         << setw(10) << "Grade"
+         << setw(10) << "Credits" << "\n";
+    cout << string(40, '-') << "\n";
+
+    float totalCredits = 0, totalPoints = 0;
+    for (const auto& c : courses) {
+        cout << left << setw(20) << c.name
+             << setw(10) << fixed << setprecision(2) << c.grade
+             << setw(10) << c.credits << "\n";
+        totalCredits += c.credits;
+        totalPoints  += c.grade * c.credits;
+    }
+
+    cout << string(40, '-') << "\n";
+    cout << "Total Credits    : " << fixed << setprecision(2) << totalCredits << "\n";
+    cout << "Total Grade Pts  : " << fixed << setprecision(2) << totalPoints  << "\n";
+    cout << "Semester GPA     : " << fixed << setprecision(2) << gpa          << "\n";
+}
+
+// ─────────────────────────────────────────
+//  Main
+// ─────────────────────────────────────────
+int main() {
+    cout << "================================\n";
+    cout << "       CGPA Calculator          \n";
+    cout << "================================\n";
+
+    int numSemesters = getValidInt("Enter number of semesters: ", 1, 20);
+
+    vector<float> semesterGPAs;
+    vector<float> semesterCredits;
+
+    for (int s = 1; s <= numSemesters; s++) {
+        cout << "\n========== Semester " << s << " ==========\n";
+
+        int numCourses = getValidInt("Enter number of courses: ", 1, 20);
+        vector<Course> courses;
+
+        cin.ignore();
+        for (int i = 0; i < numCourses; i++) {
+            Course c;
+            cout << "\nCourse " << i + 1 << " name: ";
+            getline(cin, c.name);
+
+            c.grade   = getValidFloat("Enter grade (0 - 4.0): ", 0.0f, 4.0f);
+            c.credits = getValidFloat("Enter credit hours (1 - 6): ", 1.0f, 6.0f);
+
+            cin.ignore();
+            courses.push_back(c);
+        }
+
+        float gpa = calculateGPA(courses);
+        printSemesterSummary(s, courses, gpa);
+
+        // Store for CGPA calculation
+        float totalSemCredits = 0;
+        for (const auto& c : courses) totalSemCredits += c.credits;
+
+        semesterGPAs.push_back(gpa);
+        semesterCredits.push_back(totalSemCredits);
+    }
+
+    // ── CGPA Calculation (weighted across all semesters) ──
+    float totalWeighted = 0, totalCredits = 0;
+    for (int i = 0; i < (int)semesterGPAs.size(); i++) {
+        totalWeighted += semesterGPAs[i] * semesterCredits[i];
+        totalCredits  += semesterCredits[i];
+    }
+    float cgpa = (totalCredits > 0) ? totalWeighted / totalCredits : 0;
+
+    // ── Final Summary ──
+    cout << "\n================================\n";
+    cout << "         FINAL SUMMARY          \n";
+    cout << "================================\n";
+    for (int i = 0; i < (int)semesterGPAs.size(); i++) {
+        cout << "Semester " << i + 1 << " GPA : "
+             << fixed << setprecision(2) << semesterGPAs[i] << "\n";
+    }
+    cout << "--------------------------------\n";
+    cout << "Overall CGPA     : " << fixed << setprecision(2) << cgpa << "\n";
+    cout << "================================\n";
+
+    return 0;
+}
